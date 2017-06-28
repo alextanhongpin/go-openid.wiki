@@ -86,3 +86,23 @@ func UseDatabase(db *app.Database) {
 }
 ```
 Even when we change our database, it will not make any modification to the code in other files.
+
+
+## bson
+
+When defining a struct, ensure you have both the `json` and `bson` tags. The importance is illustrated below:
+
+```golang
+type Person struct {
+  FullName string `json:"full_name"`
+  ID bson.ObjectID  `json:"id" bson:"_id,omitempty"`
+}
+
+// When you try to find the person by full_name
+var person Person
+err := c.Find(bson.M{"full_name": "john doe"}).One(&person)
+
+// It will not work because the bson is not specified for the field FullName
+// And hence mgo will automatically lowercase your fields
+err := c.Find(bson.M{"fullname": "john doe"}).One(&person)
+```
