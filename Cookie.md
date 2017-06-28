@@ -9,7 +9,7 @@ func someHandler (w http.responseWriter, r *http.Request) {
   cookie := http.Cookie{Name: "Auth", Value: "your_auth_token", Expires: expiration}
   http.SetCookie(w, &cookie)
 }
-
+```
 ## Getting a cookie
 
 Should you want to make a fetch request with credentials such as cookies, you should set the credentials of the request to "include".
