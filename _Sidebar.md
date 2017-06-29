@@ -1,1 +1,1 @@
-Contact me
+This is a living documentation and contains the best practices when writing an API with golang.
