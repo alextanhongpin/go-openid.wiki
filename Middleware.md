@@ -26,3 +26,79 @@ func handler(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
 // Calling the middleware
 http.GET(middleware(handler))
 ```
+
+## Creating Middleware with julienschmidt httprouter.Handle
+
+```go
+func StdToJulienMiddleware(next http.Handler) httprouter.Handle {
+
+    return func(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+        // do stuff
+        next.ServeHTTP(w, r)
+    }
+}
+
+// Pure "github.com/julienschmidt/httprouter" middleware
+func JulienToJulienMiddleware(next httprouter.Handle) httprouter.Handle {
+
+    return func(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+        // do stuff
+        next(w, r, ps)
+    }
+}
+
+func JulienHandler() httprouter.Handle {
+    return func(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+        // do stuff
+    }
+}
+
+func StdHandler() http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // do stuff
+    })
+}
+
+func main() {
+    router := httprouter.New()
+    router.POST("/api/user/create", StdToJulienMiddleware(StdHandler()))
+    router.GET("/api/user/create", JulienToJulienMiddleware(JulienHandler()))
+    log.Fatal(http.ListenAndServe(":8000", router))
+}
+```
+
+## Middleware with alice
+
+```go
+r.GET("/middleware/:id",
+  chain(alice.New(
+    middlewareOne,
+    middlewareTwo,
+  ).ThenFunc(finalHandler)))
+      
+func middlewareOne(next http.Handler) http.Handler {
+  return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+    // do stuff
+    log.Println("At middleware one:start")
+    next.ServeHTTP(w, r)
+    log.Println("At middleware one:end")
+  })
+}
+
+func middlewareTwo(next http.Handler) http.Handler {
+  return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+    // do stuff
+    log.Println("At middleware two:start")
+    next.ServeHTTP(w, r)
+    log.Println("At middleware two:end")
+  })
+}
+
+// The last chain must be a http.HandlerFunc
+func finalHandler(w http.ResponseWriter, r *http.Request) {
+  params := r.Context().Value("params").(httprouter.Params)
+  w.Write([]byte("Hello world" + params.ByName("id")))
+}
+
+```
+
